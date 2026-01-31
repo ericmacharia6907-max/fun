@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Will You Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffe4ec 0%, #ffd1dc 50%, #ffb6c1 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            text-align: center;
+            width: 420px;
+            height: 520px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gif-container {
+            width: 180px;
+            height: 150px;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #ffd1dc;
+        }
+
+        .gif-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            color: #ff1493;
+            font-size: 1.7rem;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b9d, #ff1493);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(255, 20, 147, 0.5);
+        }
+
+        /* NO BUTTON - This is the key part */
+        .btn-no {
+            background: linear-gradient(135deg, #888, #666);
+            color: white;
+            position: absolute;
+            z-index: 20;
+            /* Smooth gliding effect */
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-no:hover {
+            transform: rotate(5deg);
+        }
+
+        /* Celebration styles */
+        .hidden {
+            display: none !important;
+        }
+
+        .celebration-text {
+            font-size: 2.5rem;
+            animation: pulse 0.5s ease infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .sub-message {
+            color: #ff69b4;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+
+        .heart {
+            position: fixed;
+            pointer-events: none;
+            animation: fall 3s linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="card">
+        <div class="gif-container">
+            <img id="gif" src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Cute Cat">
+        </div>
+        
+        <h1 id="heading">Will you be my Valentine? 💕</h1>
+        
+        <div id="buttonContainer">
+            <button class="btn btn-yes" id="yesBtn">Yes! 💖</button>
+            <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const heading = document.getElementById('heading');
+        const buttonContainer = document.getElementById('buttonContainer');
+        const gif = document.getElementById('gif');
+
+        let escapeCount = 0;
+        const messages = [
+            "No", "Are you sure?", "Really?", "Please? 🥺", 
+            "Think again!", "Don't be mean!", "I'll cry 😢", 
+            "Pretty please?", "Just say yes!", "💔"
+        ];
+
+        // Set initial position for No button
+        function initNoButton() {
+            const cardRect = card.getBoundingClientRect();
+            noBtn.style.left = '200px';
+            noBtn.style.top = '400px';
+        }
+
+        // Move No button to random position INSIDE the card
+        function moveNoButton() {
+            const cardWidth = card.offsetWidth;
+            const cardHeight = card.offsetHeight;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Safe boundaries (with 20px padding from edges)
+            const padding = 20;
+            const minX = padding;
+            const maxX = cardWidth - btnWidth - padding;
+            const minY = padding;
+            const maxY = cardHeight - btnHeight - padding;
+
+            // Generate random position
+            const randomX = Math.floor(Math.random() * (maxX - minX)) + minX;
+            const randomY = Math.floor(Math.random() * (maxY - minY)) + minY;
+
+            // Apply position
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+
+            // Update message
+            escapeCount++;
+            if (escapeCount < messages.length) {
+                noBtn.textContent = messages[escapeCount];
+            }
+
+            // Grow Yes button
+            const scale = 1 + (escapeCount * 0.08);
+            yesBtn.style.transform = `scale(${Math.min(scale, 1.8)})`;
+        }
+
+        // Event listeners for No button
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('click', moveNoButton);
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Yes button click
+        yesBtn.addEventListener('click', function() {
+            // Hide buttons
+            buttonContainer.classList.add('hidden');
+            noBtn.classList.add('hidden');
+
+            // Change heading
+            heading.innerHTML = 'YAY! 💖';
+            heading.classList.add('celebration-text');
+
+            // Add message
+            const msg = document.createElement('p');
+            msg.className = 'sub-message';
+            msg.textContent = "I knew you'd say yes! 🥰";
+            heading.after(msg);
+
+            // Change GIF
+            gif.src = 'https://media.giphy.com/media/l4pTdcifPZLpDjL1e/giphy.gif';
+
+            // Create falling hearts
+            createHearts();
+        });
+
+        function createHearts() {
+            const emojis = ['💖', '💕', '💗', '💓', '❤️', '🩷'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '-50px';
+                    heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // Initialize
+        initNoButton();
+    </script>
+</body>
+</html>
